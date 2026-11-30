@@ -1,0 +1,195 @@
+@import "tailwindcss";
+/* The leaderboard's list: data, not class names. Scanned, a change to it in
+ * dev would reload the page. */
+@source not "../public/leaderboard.json";
+/* Words, not class names (the wiki page's are in tools/wiki.ts): scanned, an
+ * edit would change the app's stylesheet. */
+@source not "../wiki/**/*.md";
+/* Font Awesome's base icon rules, pulled into the base layer so Tailwind
+ * utilities (text-lg, h-4, ...) still win over its unlayered defaults. */
+@import "@fortawesome/fontawesome-svg-core/styles.css" layer(base);
+
+/*
+ * BirB Tag -- blocky e-paper: the panel's four inks on warm paper, square
+ * corners, hard offset shadows. Semantic tokens live on :root and flip for dark
+ * mode; @theme inline maps them to utilities, so JSX never needs dark: duplicates.
+ */
+:root {
+  --paper: #f1eee6;
+  --card: #fbfaf6;
+  --ink: #141311;
+  --muted: #5c574e;         /* most of the words: 6.2:1 on paper, a step under --ink */
+  --line: #d8d1c3;
+  --accent: #d2392b;        /* e-paper red */
+  --sun: #f0bd2b;           /* e-paper yellow */
+  --ok: #2f7d4f;
+  --warn: #9a6408;
+  --hard: #141311;          /* hard-shadow colour */
+  --grid: color-mix(in srgb, #141311 5%, transparent);
+  --shell-top: #f7f5f0;
+  --shell-bot: #e2ddd2;
+  /* BirB Pass tiles (lib/passicons.ts): the same on every screen so a pass
+   * looks alike to every owner; only white dims in the dark. Not --accent/--sun:
+   * those flip. */
+  --pass-k: #141311;
+  --pass-w: #ffffff;
+  --pass-r: #d2392b;
+  --pass-y: #f0bd2b;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f0f0e;
+    --card: #181816;
+    --ink: #f0ece3;
+    --muted: #c6c1b6;       /* 10.7:1 on paper: easy to read, still a step under --ink */
+    --line: #34322d;
+    --accent: #ef5b4c;
+    --sun: #f3c94a;
+    --ok: #5cb883;
+    --warn: #e8b64a;
+    --hard: #000000;
+    --grid: color-mix(in srgb, #f0ece3 4%, transparent);
+    --shell-top: #33312d;
+    --shell-bot: #23221f;
+    --pass-w: #ebe7de;        /* a white tile that doesn't glare */
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-sun: var(--sun);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-pass-k: var(--pass-k);
+  --color-pass-w: var(--pass-w);
+  --color-pass-r: var(--pass-r);
+  --color-pass-y: var(--pass-y);
+
+  /* Urbanist stands in for Avian, whose licence forbids serving it as a web
+   * font. To use a licensed Avian, add an @font-face named "Avian" first. */
+  --font-display: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+
+  --radius-block: 3px;
+
+  --shadow-block: 4px 4px 0 0 var(--line);
+  --shadow-hard: 3px 3px 0 0 var(--hard);
+  --shadow-hard-lg: 6px 6px 0 0 var(--hard);
+  --shadow-red: 3px 3px 0 0 var(--accent);
+  --shadow-red-lg: 5px 5px 0 0 var(--accent);
+  --shadow-float: 6px 6px 0 0 color-mix(in srgb, var(--hard) 85%, transparent);
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    /* Graph paper: the grid a pixel lives on. */
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection { background: color-mix(in srgb, var(--sun) 60%, transparent); }
+  summary::-webkit-details-marker { display: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+/* Square thumb, filled track. --fill is set inline from the value. */
+.birb-range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 22px; background: transparent; cursor: pointer;
+}
+.birb-range::-webkit-slider-runnable-track {
+  height: 6px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / var(--fill, 50%) 100% no-repeat,
+    color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.birb-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; margin-top: -6px;
+  background: var(--ink); border: 3px solid var(--card); outline: 1px solid var(--ink);
+  box-shadow: 2px 2px 0 1px var(--accent);
+}
+.birb-range::-moz-range-track { height: 6px; background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.birb-range::-moz-range-progress { height: 6px; background: var(--accent); }
+.birb-range::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 0;
+  background: var(--ink); border: 3px solid var(--card); outline: 1px solid var(--ink);
+  box-shadow: 2px 2px 0 1px var(--accent);
+}
+.birb-range:focus-visible { outline: none; }
+.birb-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); }
+
+/* What's selected on the picture (Create): blue, as no ink on the tag is, between
+ * thin white lines, so it stands apart on any picture. Just outside the item;
+ * birb-sel-in draws it just inside (an image, the screen). */
+.birb-sel { position: absolute; pointer-events: none; }
+.birb-sel::before {
+  content: ''; position: absolute; inset: var(--sel-at, -4px);
+  border: 2px solid #1f6bff;
+  box-shadow: 0 0 0 1px #fff, inset 0 0 0 1px #fff, 0 0 0 4px rgb(31 107 255 / 0.3);
+}
+.birb-sel-in { --sel-at: 1px; }
+.birb-sel-round::before { border-radius: 50%; }
+
+/* An article of the wiki (wiki/index.html): plain HTML from its Markdown
+ * (tools/wiki-md.ts), so its look is set here, not by classes in it. */
+.wiki-prose { @apply text-[15px] leading-relaxed text-muted; }
+/* Lines a reader's eye can follow, on a wide screen too. */
+.wiki-prose > * { max-width: 46rem; }
+.wiki-prose h2 { @apply font-display text-[28px] font-black leading-tight tracking-[-0.02em] text-ink sm:text-[32px]; }
+.wiki-prose h3 { @apply mt-7 font-display text-[19px] font-extrabold leading-snug tracking-tight text-ink; }
+.wiki-prose :is(h4, h5) { @apply mt-5 font-display text-[16px] font-bold text-ink; }
+.wiki-prose :is(h3, h4, h5) { scroll-margin-top: 5rem; }
+.wiki-prose :is(p, ul, ol, blockquote, pre, hr), .wiki-prose .wiki-table { @apply mt-3; }
+.wiki-prose h2 + * { @apply mt-4; }
+.wiki-prose :is(ul, ol) { @apply space-y-1.5 pl-5; }
+.wiki-prose ul { list-style: square; }
+.wiki-prose ol { list-style: decimal; }
+.wiki-prose li::marker { @apply font-display font-bold text-ink; }
+.wiki-prose li > :is(ul, ol, p) { @apply mt-1.5; }
+.wiki-prose :is(strong, th) { @apply font-semibold text-ink; }
+.wiki-prose a { @apply font-semibold text-ink underline underline-offset-2 hover:text-accent; }
+.wiki-prose code { @apply rounded-[2px] bg-ink/[0.07] px-1 py-px font-mono text-[0.88em] text-ink; }
+.wiki-prose pre { @apply overflow-x-auto rounded-block border border-line bg-card p-3 font-mono text-[13px] leading-snug text-ink; }
+.wiki-prose pre code { @apply bg-transparent p-0 text-[1em]; }
+.wiki-prose blockquote { @apply border-l-4 border-sun pl-3 text-ink; }
+.wiki-prose blockquote > :first-child { @apply mt-0; }
+.wiki-prose hr { @apply border-dashed border-line; }
+.wiki-prose img { @apply mt-3 h-auto max-w-full border border-line; }
+.wiki-prose .wiki-table { @apply overflow-x-auto; }
+.wiki-prose table { @apply w-full border-collapse text-[14px]; }
+.wiki-prose th { @apply border-b-2 border-ink py-2 pr-3 text-left align-bottom font-display font-bold; }
+.wiki-prose td { @apply border-b border-dashed border-line py-2 pr-3 align-top; }
+.wiki-prose [data-align="center"] { text-align: center; }
+.wiki-prose [data-align="right"] { text-align: right; }
+/* A heading's # link: faint until the heading is pointed at or it has focus. */
+.wiki-prose .wiki-anchor { @apply ml-1 font-sans text-[0.7em] font-semibold text-muted no-underline opacity-40 transition-opacity hover:text-accent; }
+.wiki-prose :is(h2, h3, h4, h5):hover .wiki-anchor, .wiki-prose .wiki-anchor:focus-visible { @apply opacity-100; }
+@media print { .wiki-prose .wiki-anchor { display: none; } }
+
+@keyframes birb-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+@keyframes birb-in {
+  from { opacity: 0; transform: translate(4px, 6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes birb-blink { 50% { opacity: 0.25; } }
+/* Less motion: none at all, not a tiny time: with every property then a transition, each change would land
+ * a frame late, after what measures it (lib/scroll.ts bringIn). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+}

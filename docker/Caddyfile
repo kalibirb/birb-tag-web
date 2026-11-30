@@ -1,0 +1,116 @@
+# The BirB Tag web app in Docker (Dockerfile, compose.yaml): the build in
+# /srv/birb/app, the firmware folder (optional, mounted) in /srv/birb/firmware.
+#
+# SITE_ADDRESS (default :80, plain HTTP) is the address Caddy serves. Set it to
+# a domain, with ports 80 and 443 open, and Caddy gets an HTTPS certificate
+# itself. No access logs: Caddy keeps none without a `log` line.
+#
+# Caching (npm run check:build checks a build against these matchers):
+#   /assets/*  hashed names           1 year, immutable
+#   /, index.html, sw.js, manifest.webmanifest, examples/index.json
+#                                     no-cache, no-transform (revalidate every
+#                                     time; nothing in between may rewrite them,
+#                                     or the service worker's SHA-256 check of
+#                                     index.html fails)
+#   firmware/manifest.json            no-cache
+#   other images (og, icons, examples) 1 h, then stale while revalidating
+#   firmware/*.gbl, firmware/birb-tag-firmware-v*-src.tar.gz (versioned names)
+#                                     1 year, immutable
+#   anything else (leaderboard/, leaderboard.json, wiki/, licences)
+#                                     no-cache
+#   errors                            no-store, so no cache keeps a 404
+# Each file gets exactly one Cache-Control.
+#
+# Header blocks without - ? > or defer apply at once, so error pages get them
+# too. A deletion defers its whole block: `header -Server` stays on its own.
+
+{$SITE_ADDRESS::80} {
+	# Live compression for anything without a precompressed file next to it.
+	encode zstd gzip
+
+	header {
+		# Raise to 31536000 once you're sure the site stays on HTTPS. Browsers ignore it over plain HTTP.
+		Strict-Transport-Security "max-age=300"
+		# To trial a change, send it as Content-Security-Policy-Report-Only first.
+		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-hashes' 'sha256-suI9WB7O9BeV5Re5Zg443AQbkCx1icy2YH7bze6bSqw='; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
+		Permissions-Policy "bluetooth=(self), screen-wake-lock=(self), clipboard-write=(self), camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), payment=(), browsing-topics=()"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Cross-Origin-Opener-Policy "same-origin"
+	}
+	header -Server
+
+	# Two handle blocks: Caddy tries the one with a path first, then the other.
+	# Firmware: /srv/birb/firmware, mounted read-only (compose.yaml). Only
+	# manifest.json, the .gbl files and their GPL source archives are served
+	# (* stays within the folder). Not mounted: every /firmware/ path is a
+	# 404, and the app offers no update.
+	handle /firmware/* {
+		root * /srv/birb
+		@fw_gbl path /firmware/*.gbl
+		header @fw_gbl {
+			Content-Type "application/octet-stream"
+			Cache-Control "public, max-age=31536000, immutable"
+		}
+		@fw_src path /firmware/birb-tag-firmware-v*-src.tar.gz
+		header @fw_src {
+			Content-Type "application/gzip"
+			Cache-Control "public, max-age=31536000, immutable"
+		}
+		@fw_manifest path /firmware/manifest.json
+		header @fw_manifest Cache-Control "no-cache"
+		@fw_other not path /firmware/manifest.json /firmware/*.gbl /firmware/birb-tag-firmware-v*-src.tar.gz
+		error @fw_other 404
+		file_server {
+			hide .* *.local *.local.* *.pem *.key *.p12 *.pfx
+		}
+	}
+
+	# The app. A folder's index.html is its page: /leaderboard/ and /wiki/
+	# (file_server sends /leaderboard and /wiki there, 308).
+	handle {
+		root * /srv/birb/app
+
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+		@revalidate path / /index.html /sw.js /manifest.webmanifest /examples/index.json
+		header @revalidate Cache-Control "no-cache, no-transform"
+
+		@images {
+			path *.png *.webp *.svg *.ico *.jpg *.avif
+			not path /assets/*
+		}
+		header @images Cache-Control "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=604800"
+
+		# Anything else: revalidate. (? = only when nothing above set one.)
+		header ?Cache-Control "no-cache"
+
+		# Types Go and a bare image may not know.
+		@webmanifest path *.webmanifest
+		header @webmanifest Content-Type "application/manifest+json"
+		@woff2 path *.woff2
+		header @woff2 Content-Type "font/woff2"
+		@woff path *.woff
+		header @woff Content-Type "font/woff"
+		# The licence files (licenses.md is Markdown): shown, not downloaded.
+		@text path *.txt *.md
+		header @text Content-Type "text/plain; charset=utf-8"
+
+		file_server {
+			# name.br / .zst / .gz next to a file, made by the build.
+			precompressed br zstd gzip
+			# Also hides .build-rev. (npm run check:build refuses these in a build.)
+			hide .* *.local *.local.* *.map *.pem *.key *.p12 *.pfx *.birb *.gbl birb-config-* birb-beacon-log*
+		}
+	}
+
+	# A 404 must not be cached as if it were the file (a missing chunk would
+	# otherwise stick for a year in a cache or a browser).
+	handle_errors {
+		header Cache-Control "no-store"
+		header -Server
+		respond "{err.status_code} {err.status_text}" {err.status_code}
+	}
+}

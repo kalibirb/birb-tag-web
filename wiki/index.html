@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tag Wiki · BirB Tag</title>
+    <meta name="description" content="How BirB Tag works: connecting, the PIN, the app, the button, Stealth, Smart Power, BirB Pass and more." />
+    <!-- A page of its own, not a '#' of the app's: there a '#' names a tag, here an
+         article. The articles are wiki/articles/*.md, in the order of wiki/contents.md:
+         tools/wiki.ts puts them in where the two wiki: comments are, when the page is
+         served or built. wiki/README.md says how to edit them. src/wiki/main.ts adds
+         the search box. -->
+    <link rel="canonical" href="https://birbtag.com/wiki/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BirB Tag" />
+    <meta property="og:title" content="BirB Tag wiki" />
+    <meta property="og:description" content="How BirB Tag works, an article at a time." />
+    <meta property="og:url" content="https://birbtag.com/wiki/" />
+    <meta property="og:image" content="https://birbtag.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The BirB Tag bird and wordmark on a yellow band." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f1eee6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <div class="min-h-dvh">
+      <header class="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-xl print:static">
+        <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+          <a href="../" class="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <!-- The birb mark as the app draws it (src/components/icons.tsx BirbMark, the rows of src/lib/bootscreen.ts
+                 BIRB_MARK, the theme's inks): src/leaderboard/page.test.ts keeps it the same. -->
+            <svg viewBox="0 0 12 12" class="h-8 w-8 shrink-0 shadow-red sm:h-9 sm:w-9" shape-rendering="crispEdges" aria-hidden="true"><rect width="12" height="12" fill="var(--ink)"/><rect x="5" y="2" width="1" height="1" fill="var(--paper)"/><rect x="6" y="2" width="1" height="1" fill="var(--paper)"/><rect x="7" y="2" width="1" height="1" fill="var(--paper)"/><rect x="4" y="3" width="1" height="1" fill="var(--paper)"/><rect x="5" y="3" width="1" height="1" fill="var(--ink)"/><rect x="6" y="3" width="1" height="1" fill="var(--ink)"/><rect x="7" y="3" width="1" height="1" fill="var(--paper)"/><rect x="8" y="3" width="1" height="1" fill="var(--paper)"/><rect x="4" y="4" width="1" height="1" fill="var(--paper)"/><rect x="5" y="4" width="1" height="1" fill="var(--paper)"/><rect x="6" y="4" width="1" height="1" fill="var(--paper)"/><rect x="7" y="4" width="1" height="1" fill="var(--ink)"/><rect x="8" y="4" width="1" height="1" fill="var(--sun)"/><rect x="9" y="4" width="1" height="1" fill="var(--sun)"/><rect x="3" y="5" width="1" height="1" fill="var(--paper)"/><rect x="4" y="5" width="1" height="1" fill="var(--paper)"/><rect x="5" y="5" width="1" height="1" fill="var(--paper)"/><rect x="6" y="5" width="1" height="1" fill="var(--paper)"/><rect x="7" y="5" width="1" height="1" fill="var(--paper)"/><rect x="8" y="5" width="1" height="1" fill="var(--paper)"/><rect x="9" y="5" width="1" height="1" fill="var(--sun)"/><rect x="10" y="5" width="1" height="1" fill="var(--sun)"/><rect x="2" y="6" width="1" height="1" fill="var(--paper)"/><rect x="3" y="6" width="1" height="1" fill="var(--paper)"/><rect x="4" y="6" width="1" height="1" fill="var(--paper)"/><rect x="5" y="6" width="1" height="1" fill="var(--paper)"/><rect x="6" y="6" width="1" height="1" fill="var(--paper)"/><rect x="7" y="6" width="1" height="1" fill="var(--paper)"/><rect x="8" y="6" width="1" height="1" fill="var(--paper)"/><rect x="9" y="6" width="1" height="1" fill="var(--sun)"/><rect x="1" y="7" width="1" height="1" fill="var(--paper)"/><rect x="2" y="7" width="1" height="1" fill="var(--paper)"/><rect x="3" y="7" width="1" height="1" fill="var(--accent)"/><rect x="4" y="7" width="1" height="1" fill="var(--accent)"/><rect x="5" y="7" width="1" height="1" fill="var(--accent)"/><rect x="6" y="7" width="1" height="1" fill="var(--paper)"/><rect x="7" y="7" width="1" height="1" fill="var(--paper)"/><rect x="8" y="7" width="1" height="1" fill="var(--paper)"/><rect x="9" y="7" width="1" height="1" fill="var(--paper)"/><rect x="1" y="8" width="1" height="1" fill="var(--paper)"/><rect x="2" y="8" width="1" height="1" fill="var(--paper)"/><rect x="3" y="8" width="1" height="1" fill="var(--paper)"/><rect x="4" y="8" width="1" height="1" fill="var(--accent)"/><rect x="5" y="8" width="1" height="1" fill="var(--accent)"/><rect x="6" y="8" width="1" height="1" fill="var(--accent)"/><rect x="7" y="8" width="1" height="1" fill="var(--paper)"/><rect x="8" y="8" width="1" height="1" fill="var(--paper)"/><rect x="9" y="8" width="1" height="1" fill="var(--paper)"/><rect x="2" y="9" width="1" height="1" fill="var(--paper)"/><rect x="3" y="9" width="1" height="1" fill="var(--paper)"/><rect x="4" y="9" width="1" height="1" fill="var(--paper)"/><rect x="5" y="9" width="1" height="1" fill="var(--paper)"/><rect x="6" y="9" width="1" height="1" fill="var(--paper)"/><rect x="7" y="9" width="1" height="1" fill="var(--paper)"/><rect x="8" y="9" width="1" height="1" fill="var(--paper)"/><rect x="3" y="10" width="1" height="1" fill="var(--sun)"/><rect x="4" y="10" width="1" height="1" fill="var(--sun)"/><rect x="6" y="10" width="1" height="1" fill="var(--sun)"/><rect x="7" y="10" width="1" height="1" fill="var(--sun)"/></svg>
+            <span class="flex items-center font-display text-[20px] font-black tracking-tight sm:text-[22px]">
+              BirB<span class="ml-1 bg-sun px-1 py-px text-[13px] font-extrabold tracking-normal text-[#141311] sm:ml-1.5 sm:px-1.5 sm:text-[16px]">Tag</span>
+            </span>
+          </a>
+          <a href="../" class="ml-auto inline-flex h-8 shrink-0 items-center rounded-block border border-line bg-card px-3 font-display text-[13px] font-bold transition hover:border-ink print:hidden">Open the app</a>
+        </div>
+      </header>
+
+      <!-- Phones: the title, the search box, the contents (folded), the articles.
+           Wide screens: the search box and contents in a column of their own, beside the rest. -->
+      <main class="mx-auto max-w-6xl px-4 pb-16 pt-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-x-12">
+        <div class="lg:col-start-2 lg:row-start-1">
+          <h1 class="font-display text-[40px] font-black leading-[0.95] tracking-[-0.03em] sm:text-6xl">Tag Wiki</h1>
+          <p class="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
+            How BirB Tag works, an article at a time. Still stuck? Ask in the
+            <a class="font-semibold text-ink underline underline-offset-2" href="https://t.me/+0iwbv1wk0hgyMzIx" target="_blank" rel="noopener noreferrer">BirB Tag group on Telegram</a>.
+          </p>
+        </div>
+
+        <aside class="mt-6 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-2 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto print:hidden">
+          <!-- The search box needs the script, so it shows once that runs. -->
+          <div id="wiki-search-box" hidden>
+            <input id="wiki-search" type="search" placeholder="Search the wiki" aria-label="Search the wiki" aria-controls="wiki-articles"
+                   autocomplete="off" spellcheck="false" enterkeyhint="search"
+                   class="h-10 w-full rounded-block border border-line bg-card px-3 text-sm text-ink outline-none transition placeholder:text-muted hover:border-ink/40 focus:border-ink focus:shadow-red" />
+          </div>
+          <!-- Folded on a phone; the script opens it on a wide screen. -->
+          <details id="wiki-contents" class="group mt-3 rounded-block border border-line bg-card lg:border-0 lg:bg-transparent">
+            <summary class="flex h-11 cursor-pointer list-none items-center justify-between px-3 font-display text-[15px] font-bold lg:px-2 lg:text-[13px] lg:text-muted">
+              Contents
+              <span aria-hidden="true" class="text-[12px] text-muted transition group-open:rotate-180">▾</span>
+            </summary>
+            <nav aria-label="Contents" class="px-1 pb-3">
+              <!-- wiki:contents -->
+            </nav>
+          </details>
+        </aside>
+
+        <div id="wiki-articles" class="lg:col-start-2 lg:row-start-2">
+          <!-- wiki:articles -->
+          <p id="wiki-none" class="mt-10 text-[15px] text-muted" role="status" hidden>No article has that.</p>
+        </div>
+      </main>
+
+      <footer class="border-t border-dashed border-line py-6 text-center text-[11px] text-muted print:hidden">
+        <a class="underline underline-offset-2 hover:text-ink" href="../">birbtag.com</a>
+        · <a class="underline underline-offset-2 hover:text-ink" href="../leaderboard/">Event leaderboard</a>
+        · <a class="underline underline-offset-2 hover:text-ink" href="../THIRD-PARTY-NOTICES.txt" target="_blank" rel="noreferrer">Licences</a>
+      </footer>
+    </div>
+    <script type="module" src="/src/wiki/main.ts"></script>
+  </body>
+</html>

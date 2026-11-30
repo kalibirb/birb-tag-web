@@ -1,0 +1,43 @@
+# Only the source goes into the build: no installs, builds, secrets or firmware.
+# Docker matches a bare pattern at the root only: **/ makes it any depth.
+**/node_modules
+dist
+.git
+.github
+firmware
+dev-firmware
+exampleimages
+coverage
+**/*.tsbuildinfo
+**/*.log
+**/.DS_Store
+.vscode
+.idea
+# Secrets and keys (the build needs none; .env.development is dev-only).
+**/*.local
+**/*.local.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/id_rsa*
+**/id_ed25519*
+**/birb-issuer*
+**/*passphrase*
+**/.npmrc
+**/birb-beacon-log*.csv
+**/birb-config-*.bin
+**/*.gbl
+**/id_ecdsa*
+**/*.crt
+**/*.birb
+**/.birb-pin
+**/.claude
+**/CLAUDE.md
+**/AGENTS.md
+**/*.s37
+**/*.csv
+**/*.zip
+**/*.tar.gz

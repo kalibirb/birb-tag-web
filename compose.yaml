@@ -1,0 +1,24 @@
+# docker compose up -d --build    then http://localhost:8080
+name: birb-tag-web
+services:
+  web:
+    build: .
+    image: birb-tag-web
+    restart: unless-stopped
+    environment:
+      # A domain (birb.example.org) gets HTTPS from Caddy: map 80 and 443 below.
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "8080:80"
+      # - "80:80"
+      # - "443:443"
+      # - "443:443/udp"
+    volumes:
+      # Optional: firmware updates for tags, served at /firmware/ (README). Plain files, no links.
+      - ./firmware:/srv/birb/firmware:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

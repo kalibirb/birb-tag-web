@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # What the build ships, and docker/Caddyfile against it.
+      - run: npm run check:build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      # The build runs check:build and caddy validate.
+      - run: docker build -t birb-tag-web .
+      - name: Smoke test
+        run: |
+          docker run -d --name web -p 8080:80 birb-tag-web
+          # Docker accepts the connection before Caddy listens, then resets it.
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 -o /dev/null http://localhost:8080/
+          curl -fsS -o /dev/null http://localhost:8080/wiki/
+          docker rm -f web

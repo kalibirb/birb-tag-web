@@ -1,0 +1,60 @@
+node_modules
+dist
+*.local
+# Local secrets (keys, passphrase-protected files): never in git.
+*.local.*
+birb-issuer*
+*passphrase*
+.npmrc
+.DS_Store
+# Firmware files the dev server and the Docker image serve at /firmware/.
+/firmware/
+# Test firmware for the simulated tag (npm run firmware:sim).
+dev-firmware/
+# Your own front-page designs (npm run examples reads them; docs/development.md).
+/exampleimages/
+
+# The event beacon's logs (birb_beacon.py log) hold Bluetooth addresses.
+birb-beacon-log*.csv
+# Saved device configs (Tag > Device config) can hold Wi-Fi and other keys.
+birb-config-*.bin
+# Firmware images.
+*.gbl
+# Keys and certificates.
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+# Env files; .env.development holds only dev flags and is tracked.
+.env
+.env.*
+!.env.development
+
+# Editors, logs, coverage, TypeScript build info.
+.vscode/
+.idea/
+*.log
+coverage/
+*.tsbuildinfo
+
+# Local only: pictures made by npm run examples, designs, notes, archives, overrides.
+/public/examples/*
+!/public/examples/index.json
+*.birb
+.birb-pin
+.claude/
+CLAUDE.md
+AGENTS.md
+.mailmap
+*.bin
+*.s37
+*.csv
+*.crt
+id_ecdsa*
+compose.override.y*ml
+docker-compose.override.y*ml
+*.zip
+*.tar.gz
+*.map
