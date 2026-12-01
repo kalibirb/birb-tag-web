@@ -140,12 +140,21 @@ function PassSim({ tag, v }: { tag: SimTag; v: SimView }) {
   if (!m) return null
   /* Near for 15 minutes, or longer than one listen's wait. */
   const stayMs = Math.max(15 * 60_000, m.every * 60_000 * v.settings.timeScale * 1.5)
+  const demo = simMode.demo
   const walk = () => {
     setWorking(true)
-    void simIssuer().then((i) => simNeighbour(i)).then((n) => tag.metNearby(n, stayMs)).finally(() => setWorking(false))
+    // The demo meets it at once, close enough for any "How close".
+    void simIssuer().then((i) => simNeighbour(i, demo ? { rssi: -50 - Math.floor(Math.random() * 11) } : {}))
+      .then(async (n) => {
+        tag.metNearby(n, stayMs)
+        if (!demo) return
+        await tag.demoMeetNow()
+        window.dispatchEvent(new Event('birb:demo-met'))
+      })
+      .finally(() => setWorking(false))
   }
   const near = m.near.filter((n) => n.until > nowMs)
-  const hint = !m.on ? 'Pass is off.' : m.listening ? 'Listening…'
+  const hint = !m.on ? 'Pass is off.' : demo ? 'Met at once. A real tag waits until it\'s disconnected.' : m.listening ? 'Listening…'
     : v.phase === 'connected' ? 'It listens once disconnected: double-press.' : 'Double-press: it listens now.'
   return (
     <div className="space-y-1.5">

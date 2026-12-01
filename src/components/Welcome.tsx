@@ -21,7 +21,7 @@ import { Icon, type IconDefinition } from './icons.tsx'
 import { WAKE_TIP } from './Reconnect.tsx'
 import { Showcase } from './Showcase.tsx'
 import { BluefyPopup } from './Bluefy.tsx'
-import { WIKI_URL } from './HelpLink.tsx'
+import { CODE_URL, WIKI_URL } from './HelpLink.tsx'
 import { needsBluefy, noBluetooth, openBluefy } from '../hooks/useBluefy.ts'
 
 /** The strip under the header: what's on now. Empty: no strip. */
@@ -200,6 +200,7 @@ export function Welcome({ linked, connect, onConnectSim, onTryDemo }: {
       <footer className="border-t border-dashed border-line py-6 text-center text-[11px] text-muted">
         <a className={FOOT_LINK} href="leaderboard/">Event leaderboard</a>
         {' · '}<a className={FOOT_LINK} href={WIKI_URL}>Tag Wiki</a>
+        {' · '}<a className={FOOT_LINK} href={CODE_URL} target="_blank" rel="noreferrer">GitHub</a>
         {' · '}Icons by <a className={FOOT_LINK} href="https://fontawesome.com" target="_blank" rel="noreferrer">Font Awesome</a>
         {' '}(<a className={FOOT_LINK} href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>)
         {' · '}<a className={FOOT_LINK} href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noreferrer">Licences</a>

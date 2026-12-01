@@ -1,10 +1,10 @@
 /**
  * The header's help links. With a tag connected, leaving the app would drop
- * its Bluetooth link, so one "?" (HeaderHelp) opens the wiki and Telegram in
- * new tabs instead.
+ * its Bluetooth link, so one "?" (HeaderHelp) opens the wiki, Telegram and
+ * GitHub in new tabs instead.
  */
 import { useEffect, useId, useRef, useState } from 'react'
-import { faTelegram } from '@fortawesome/free-brands-svg-icons'
+import { faGithub, faTelegram } from '@fortawesome/free-brands-svg-icons'
 import { faBookOpen, faCircleQuestion, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { Icon } from './icons.tsx'
 import { cx } from './ui.tsx'
@@ -12,6 +12,8 @@ import { cx } from './ui.tsx'
 /** The BirB Tag group on Telegram (wiki/index.html links it too). */
 export const HELP_URL = 'https://t.me/+0iwbv1wk0hgyMzIx'
 export const WIKI_URL = 'wiki/'
+export const CODE_URL = 'https://github.com/kalibirb/birb-tag-web'
+export const ISSUES_URL = `${CODE_URL}/issues`
 
 /** Icons only below sm, so a 320 px header holds the brand's mark, them and Connect. */
 const HEADER_LINK = 'inline-flex h-9 items-center gap-1.5 rounded-block px-2 font-display text-[14px] font-bold text-muted transition hover:bg-ink/[0.06] hover:text-ink sm:px-2.5'
@@ -22,6 +24,16 @@ export function HelpLink({ className }: { className?: string }) {
        aria-label="Help: the BirB Tag group on Telegram (opens in a new tab)" className={cx(HEADER_LINK, className)}>
       <Icon icon={faTelegram} className="text-[16px]" />
       <span className="hidden sm:inline">Help</span>
+    </a>
+  )
+}
+
+export function GitHubLink({ className }: { className?: string }) {
+  return (
+    <a href={CODE_URL} target="_blank" rel="noopener noreferrer" title="Source and issues on GitHub"
+       aria-label="GitHub: source and issues (opens in a new tab)" className={cx(HEADER_LINK, className)}>
+      <Icon icon={faGithub} className="text-[16px]" />
+      <span className="hidden sm:inline">GitHub</span>
     </a>
   )
 }
@@ -80,7 +92,7 @@ export function HeaderHelp() {
        new target, and closing then would lose the click. */
     <div ref={root} onBlur={(e) => { if (open && e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) setOpen(false) }}>
       <button ref={button} type="button" aria-expanded={open} aria-controls={listId} aria-label="Help"
-              title="Help: the Tag Wiki, and the BirB Tag group on Telegram"
+              title="Help: the Tag Wiki, Telegram and GitHub"
               onClick={() => setOpen(!open)}
               className={cx('inline-flex h-9 items-center rounded-block px-2 text-[16px] transition hover:bg-ink/[0.06] hover:text-ink sm:px-2.5',
                 open ? 'bg-ink/[0.06] text-ink' : 'text-muted')}>
@@ -98,6 +110,12 @@ export function HeaderHelp() {
           <a href={HELP_URL} target="_blank" rel="noopener noreferrer" className={ITEM} onClick={() => setOpen(false)}>
             <Icon icon={faTelegram} className="text-[15px] text-muted" />
             Help on Telegram<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer" className={ITEM} onClick={() => setOpen(false)}>
+            <Icon icon={faGithub} className="text-[15px] text-muted" />
+            Issues on GitHub<span className="sr-only"> (opens in a new tab)</span>
           </a>
         </li>
       </ul>

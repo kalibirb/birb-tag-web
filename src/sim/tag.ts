@@ -5417,6 +5417,16 @@ export class SimTag {
     setTimeout(() => { if (!this.disposed) this.changed() }, stayMs + 5)
   }
 
+  /** The demo only: what is near is heard and checked at once, a phone
+   *  connected or not (a real tag never listens while connected). */
+  async demoMeetNow(): Promise<void> {
+    if (this.metWindow || !this.metCertified || !this.metCanListen(true)) return
+    const w: MetWindow = { heard: new Map(), bits: new Map(), addrs: new Set(), dropped: new Set(), odd: new Set(), why: 'press', timer: null }
+    this.metHearAll(w)
+    this.metChecks++
+    try { await this.run('Met checks', () => this.metAfter(w)) } finally { this.metChecks = Math.max(0, this.metChecks - 1) }
+  }
+
   /** The log as it stands, oldest first (the panel's latest meetings, and tests). */
   metLogEntries(): { seq: number; time: number; rssi: number; name: string; message: string }[] {
     return this.metEntries().map((e) => {

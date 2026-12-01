@@ -190,6 +190,13 @@ export function MetPane({ active, busy, painting, run, runLocal, tagInfo, online
     void load(true).catch(() => { /* Sync says why */ })
   }, [active, online, busy, painting, epoch, canMet, load])
 
+  /* The demo tag met one while connected (sim/SimPanel): read it now. */
+  useEffect(() => {
+    const read = () => { if (online) void load(false).catch(() => { /* Sync says why */ }) }
+    window.addEventListener('birb:demo-met', read)
+    return () => window.removeEventListener('birb:demo-met', read)
+  }, [online, load])
+
   /* On the entries, not the log: a sync that brings nothing keeps them (only
    * syncedAt changes), so the tickets aren't all drawn again. */
   const entries = log?.entries

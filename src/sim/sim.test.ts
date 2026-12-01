@@ -3439,6 +3439,10 @@ console.log('\n34. Met -- tags that meet, their certificates and signatures chec
   await lA.unlock('424242')
   check('A still wants to send (B is near), but connected nothing goes out: INFO and MET say not sending',
         [tA.getView().met?.sending, (await lA.galleryInfo()).metSending, (await lA.metSettings()).sending], [true, false, false])
+  tA.metNearby(await simNeighbour(issuer, { name: 'Kite', rssi: -55 }), 60_000)
+  check('connected: a tag near is not met', logged(tA, 'Kite'), 0)
+  await tA.demoMeetNow()
+  check('...the demo meets it at once, still connected (sim/SimPanel)', [logged(tA, 'Kite'), tA.getView().phase], [1, 'connected'])
   await lA.disconnect()
   const tC = new SimTag(new MemStore(), { uid: 0x0a003c, issuer: issuer.pub, settings })
   await until('a third boots, with no key', () => tC.getView().phase === 'advertising' && idle(tC))

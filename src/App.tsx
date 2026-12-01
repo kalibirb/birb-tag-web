@@ -12,7 +12,7 @@ import { orientationOf, rotOf } from './lib/live.ts'
 import type { OrientSync, Run, Tab } from './types.ts'
 import type { Design, DesignIO, SlotDesign, SlotRef } from './panes/Create.tsx'
 import { panelOfInfo, type GalleryInfo, type HaState } from './lib/protocol.ts'
-import { HeaderHelp, HelpLink, LeaderboardLink, WikiLink } from './components/HelpLink.tsx'
+import { GitHubLink, HeaderHelp, HelpLink, LeaderboardLink, WikiLink } from './components/HelpLink.tsx'
 import { NewPinCard, UnlockCard } from './components/Pin.tsx'
 import { Button, Card, Hint, cx } from './components/ui.tsx'
 import { BirbMark, Icon, type IconDefinition } from './components/icons.tsx'
@@ -735,7 +735,7 @@ export default function App() {
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* With a tag, one Help button: two links don't fit beside the pills. */}
-            {welcome ? <><LeaderboardLink /><WikiLink /><HelpLink /></> : <HeaderHelp />}
+            {welcome ? <><LeaderboardLink /><WikiLink /><HelpLink /><GitHubLink className="max-md:hidden" /></> : <HeaderHelp />}
             {app && tagInfo?.homeAssistant && <HaPill onOpen={() => pickTab('tag')} />}
             {owner && tagInfo && tagInfo.rev >= 2 && (
               <ClockPill info={tagInfo} at={infoAt} onSync={() => void syncClock()}

@@ -101,6 +101,9 @@ async function run(o: DemoOptions) {
 }
 
 async function fill(tag: SimTag, want: Panel, fresh: boolean) {
+  // A page left without End demo kept its passes, designs and pictures: the
+  // demo tag comes back with the same name, so they'd be doubled.
+  if (seededFor === null) await forgetKept(tag)
   tag.setSettings({ refreshMs: 2500 })
   if (tag.getView().panel.key !== want.key) tag.setScreen(want.key)
   // Let the power-on boot finish first: it makes the random PIN.
@@ -156,10 +159,18 @@ async function fill(tag: SimTag, want: Panel, fresh: boolean) {
 export async function endDemo(): Promise<void> {
   await running?.catch(() => {})
   const tag = getSimTag()
+  if (simLink.attached) await link.disconnect().catch(() => {})
+  await forgetKept(tag)
+  seededFor = null
+  toOpen = null
+  dropSimTag()
+}
+
+/** What the app kept about the demo tag, in this browser. */
+async function forgetKept(tag: SimTag) {
   const v = tag.getView()
   const device = simDeviceId(tag)
   const chip = v.uid.toString(16).toUpperCase().padStart(6, '0')
-  if (simLink.attached) await link.disconnect().catch(() => {})
   const slots = (tag as unknown as { slots?: ({ crc: number } | null)[] }).slots ?? []
   /* The demo's pictures at every size: an earlier page load may have kept them too. */
   const samples = PANELS.flatMap((p) => [sunset(p), bands(p), checker(p), ticket(p)].map((f) => crc32(f)))
@@ -178,7 +189,4 @@ export async function endDemo(): Promise<void> {
   for (const n of names) await forgetMetLog(n, chip)
   await forgetFrames(crcs, device)
   seededCrcs.clear()
-  seededFor = null
-  toOpen = null
-  dropSimTag()
 }
