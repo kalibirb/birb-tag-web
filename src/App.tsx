@@ -429,6 +429,8 @@ export default function App() {
   const orientTries = useRef(0)
   const orientPendingRef = useRef(orientPending)
   useEffect(() => { orientPendingRef.current = orientPending }, [orientPending])
+  const tagInfoRef = useRef(tagInfo)
+  useEffect(() => { tagInfoRef.current = tagInfo }, [tagInfo])
   /** Bumps on every disconnect: a write that ends after it is ignored. A
    *  choice waiting to be written comes back from this browser's copy once
    *  the next link's INFO is in. */
@@ -548,10 +550,19 @@ export default function App() {
     const t = setTimeout(() => {
       if (!up()) return
       setOrientSaving(true)
+      const before = tagInfoRef.current
       void (async () => {
         try {
           const rot = await link.galleryOrientation(rotOf(p.o))
           if (gen !== linkGen.current) return
+          // Half a turn from what the pictures were drawn for: turn them too.
+          if (!p.quiet && before && rot !== null && ((before.rot ?? 0) ^ rot) === 2) {
+            const panelNow = panelOfInfo(before) ?? DEFAULT_PANEL
+            void run('', async () => {
+              const m = await import('./lib/slotturn.ts')
+              return m.turnMessage(await m.turnTagSlots(link, panelNow, before.slotCount, { chipId: before.chipId ?? null, device: link.getState().tag?.id ?? null }, p.o))
+            })
+          }
           orientTries.current = 0
           setInfoState((i) => i && i.tag === p.tag ? { ...i, info: { ...i.info, rot } } : i)
           setOrientPending((cur) => (cur && cur.tag === p.tag && cur.o === p.o ? null : cur))
@@ -569,7 +580,7 @@ export default function App() {
       })()
     }, orientTries.current ? 1500 * 2 ** (orientTries.current - 1) : 300)
     return () => clearTimeout(t)
-  }, [orientPending, orientSaving, orientError, canWriteOrient, sessionId, infoChip, say])
+  }, [orientPending, orientSaving, orientError, canWriteOrient, sessionId, infoChip, say, run])
 
   /* For the Tag Settings tab's "Which way up": where it stands with the tag. */
   const orientSync: OrientSync = !tagInfo ? { state: 'unknown' }

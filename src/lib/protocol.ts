@@ -370,7 +370,14 @@ export const GAL_SUB = {
    *  7-byte form, E_LEN). Gated; kept in flash, so it works without the memory
    *  chip. Every form replies with the whole table (parseOptsReply). */
   OPTS: 0x15,
+  /** [16][slot][off:u32LE] read a slot's stored frame back, up to
+   *  SLOT_READ_MAX bytes a reply (parseReadSlot). Gated. Firmware 0.53;
+   *  older tags answer E_SUB. */
+  READ_SLOT: 0x16,
 } as const
+
+/** READ_SLOT's frame bytes per reply. */
+export const SLOT_READ_MAX = 224
 
 /** The Met sub-commands (E_SUB on firmware without Pass). */
 const MET_SUBS: number[] = [GAL_SUB.MET, GAL_SUB.MET_READ, GAL_SUB.MET_CLEAR, GAL_SUB.MET_KEY]
@@ -1645,6 +1652,15 @@ export interface LiveChunk {
 export function parseReadLive(d: Uint8Array): LiveChunk {
   if (d.length < 5 || d[0] !== GAL_SUB.READ_LIVE) throw new Error(`gallery READ_LIVE reply malformed (${d.length} B)`)
   return { slot: d[1], off: d[2], total: u16le(d, 3), data: new Uint8Array(d.subarray(5)) }
+}
+
+/** READ_SLOT's reply: the slot and offset asked for, the frame's length (0:
+ *  empty) and up to SLOT_READ_MAX of its bytes from there. */
+export interface SlotChunk { slot: number; off: number; total: number; data: Uint8Array }
+
+export function parseReadSlot(d: Uint8Array): SlotChunk {
+  if (d.length < 10 || d[0] !== GAL_SUB.READ_SLOT) throw new Error(`gallery READ_SLOT reply malformed (${d.length} B)`)
+  return { slot: d[1], off: u32le(d, 2), total: u32le(d, 6), data: new Uint8Array(d.subarray(10)) }
 }
 
 /** WRITE_LIVE payloads for a layout blob: [07][off][bytes <= 200], and the

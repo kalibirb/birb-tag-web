@@ -141,10 +141,10 @@ const OTA_MAX_IMAGE = 0x58000 - 0x12000 + 0x400
 const GAL = {
   INFO: 0, LIST: 1, WRITE_START: 2, WRITE_DATA: 3, WRITE_END: 4, SHOW: 5, ERASE: 6,
   WRITE_LIVE: 7, TIME: 8, READ_LIVE: 9, ORIENT: 0x0a, FACTORY_RESET: 0x0b, CYCLE: 0x0c, NAME: 0x0d, HA: 0x0e,
-  MET: 0x0f, MET_READ: 0x10, MET_CLEAR: 0x11, MET_KEY: 0x12, POWER: 0x13, PASS_LED: 0x14, OPTS: 0x15,
+  MET: 0x0f, MET_READ: 0x10, MET_CLEAR: 0x11, MET_KEY: 0x12, POWER: 0x13, PASS_LED: 0x14, OPTS: 0x15, READ_SLOT: 0x16,
 } as const
 /** The subs that need the NOR (the slots): E_FLASH with the gallery off. */
-const NOR_SUBS: ReadonlySet<number> = new Set([GAL.LIST, GAL.WRITE_START, GAL.WRITE_DATA, GAL.WRITE_END, GAL.SHOW, GAL.ERASE, GAL.WRITE_LIVE, GAL.READ_LIVE])
+const NOR_SUBS: ReadonlySet<number> = new Set([GAL.LIST, GAL.WRITE_START, GAL.WRITE_DATA, GAL.WRITE_END, GAL.SHOW, GAL.ERASE, GAL.WRITE_LIVE, GAL.READ_LIVE, GAL.READ_SLOT])
 const GAL_REV = 9                        // INFO's rev
 /** What Home Assistant's OpenDisplay integration may send once signed in
  *  (opendisplay_pipe.c ha_cmd): the config, a picture, the LED. */
@@ -152,6 +152,7 @@ const isHaCmd = (cmd: number) => cmd === 0x0040 || (cmd >= 0x0070 && cmd <= 0x00
 const ORIENT_NONE = 0xff                 // nothing stored (INFO, ORIENT reply), or forget it (request)
 const LIVE_MAX = 256                     // layout blob cap
 const READ_LIVE_MAX = 80                 // READ_LIVE data per reply
+const READ_SLOT_MAX = 224                // READ_SLOT frame bytes per reply (0.53)
 const TIME_MIN_UTC = 946_684_800         // 2000-01-01
 const TZ_MAX = 900
 const E = { SUB: 0, SLOT: 1, FLASH: 2, BUSY: 3, ERASE: 4, PROGRAM: 5, LEN: 6, CRC: 7, SESSION: 8, EMPTY: 9, VALUE: 0x0b } as const
@@ -3121,6 +3122,16 @@ export class SimTag {
         const b = this.slots[slot]?.live ?? new Uint8Array(0)
         const part = off < b.length ? b.subarray(off, off + READ_LIVE_MAX) : new Uint8Array(0)
         this.send(c, [0x00, 0x78, 0x09, slot, off, b.length & 0xff, b.length >> 8, ...part])
+        return
+      }
+      case GAL.READ_SLOT: {
+        // [16][slot][off:u32LE]: the frame as stored, from off (0.53).
+        if (p.length !== 6) { nack(E.LEN, sub); return }
+        const slot = p[1], off = (p[2] | (p[3] << 8) | (p[4] << 16) | (p[5] << 24)) >>> 0
+        if (slot >= this.slotCount) { nack(E.SLOT, sub); return }
+        const f = this.slots[slot]?.frame ?? new Uint8Array(0)
+        const part = off < f.length ? f.subarray(off, off + READ_SLOT_MAX) : new Uint8Array(0)
+        this.send(c, [0x00, 0x78, 0x16, slot, ...u32le(off), ...u32le(f.length), ...part])
         return
       }
       case GAL.ORIENT: {

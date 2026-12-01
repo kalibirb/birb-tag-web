@@ -7,6 +7,7 @@ Everything about the tag itself.
 - **Bluetooth name:** the name it shows in Bluetooth lists. The new one shows
   once you disconnect; the QR code on its screen after three presses.
 - **Which way up:** how it's mounted. Saved on the tag, so every phone gets it.
+  Flipping it turns the pictures already on it.
 - **PIN and Stealth:** change your [PIN](#pin), hide it from three presses,
   and [Stealth mode](#stealth).
 - **Smart Power:** [sleep when not in use](#smart-power).

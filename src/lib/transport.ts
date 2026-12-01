@@ -40,7 +40,7 @@ import {
   NEEDS_043, type OptsFlags, type SlotOpts, type TagOpts, optsPayload, parseOptsReply,
   encodeFrame, decodeFrame, assertAck, assertFrame, pushChunks, planConfigWrite, nfcUriPayload,
   parseGalleryInfo, parseGallerySlot, parseMsd, crc32, unlockNeedsNewPin,
-  parseTimeReply, parseReadLive, timePayload, writeLivePayloads, parseFirmwareVersion, dfuRefusal,
+  parseTimeReply, parseReadLive, parseReadSlot, timePayload, writeLivePayloads, parseFirmwareVersion, dfuRefusal,
   orientPayload, parseOrientReply, factoryResetPayload, factoryResetRefusal, PIN,
   namePayload, parseNameReply, TAG_NAME_RE,
 } from './protocol.ts'
@@ -2367,6 +2367,47 @@ export class OdLink {
       off += n
     } while (off < total)
     return out
+  }
+
+  /**
+   * A slot's stored frame, read back (READ_SLOT, firmware 0.53), or null when
+   * the slot is empty. One transaction, so nothing this page sends lands
+   * between the chunks; the caller checks it against LIST's CRC. An older tag
+   * answers E_SUB, which throws.
+   */
+  async galleryReadSlot(slot: number): Promise<Uint8Array | null> {
+    return this.transaction(async () => {
+      const label = `Reading slot ${slot + 1}`
+      let out: Uint8Array | null = null
+      let off = 0
+      try {
+        do {
+          const req = new Uint8Array(6)
+          req[0] = GAL_SUB.READ_SLOT; req[1] = slot
+          new DataView(req.buffer).setUint32(2, off, true)
+          await this.send(CMD.GALLERY, req)
+          const f = await this.expect(this.echo(CMD.GALLERY & 0xff), TIMEOUT.ordinary, `slot ${slot + 1}'s picture`)
+          assertAck(f, `slot ${slot + 1}'s picture`)
+          const r = parseReadSlot(f.data)
+          if (r.slot !== slot || r.off !== off) throw new Error(`slot picture: asked for slot ${slot} @${off}, got slot ${r.slot} @${r.off}`)
+          if (!out) {
+            if (r.total === 0) return null
+            if (r.total > 0x8000) throw new Error(`slot picture: the tag reports ${r.total} B`)
+            out = new Uint8Array(r.total)
+          } else if (r.total !== out.length) {
+            throw new Error('slot picture changed while it was being read')
+          }
+          const n = Math.min(r.data.length, out.length - off)
+          if (n <= 0) throw new Error(`slot picture: no data at ${off} of ${out.length}`)
+          out.set(r.data.subarray(0, n), off)
+          off += n
+          this.set({ progress: { label, done: off, total: out.length } })
+        } while (off < out.length)
+        return out
+      } finally {
+        if (off) this.set({ progress: null })
+      }
+    })
   }
 
   /** Set the tag's clock (and the local offset it formats times with). Needs
